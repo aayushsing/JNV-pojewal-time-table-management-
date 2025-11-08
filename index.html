@@ -1,0 +1,257 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JNV Pojewal – Timetable Management</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background: #f4f7fa;
+      margin: 0;
+      padding: 0;
+      color: #333;
+    }
+    header {
+      background: #0044cc;
+      color: white;
+      padding: 10px 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 20px;
+    }
+    #menuBtn {
+      font-size: 22px;
+      cursor: pointer;
+    }
+    .container {
+      display: flex;
+      height: calc(100vh - 100px);
+    }
+    .sidebar {
+      background: #003399;
+      color: white;
+      width: 220px;
+      padding: 15px;
+      box-sizing: border-box;
+      transition: 0.3s;
+    }
+    .sidebar h3 {
+      border-bottom: 1px solid #ccc;
+      padding-bottom: 8px;
+    }
+    .sidebar button {
+      display: block;
+      background: transparent;
+      color: white;
+      border: none;
+      text-align: left;
+      padding: 10px;
+      width: 100%;
+      cursor: pointer;
+      border-radius: 6px;
+    }
+    .sidebar button:hover {
+      background: rgba(255,255,255,0.2);
+    }
+    main {
+      flex: 1;
+      padding: 20px;
+      overflow-y: auto;
+    }
+    .hidden {
+      display: none;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 15px;
+    }
+    th, td {
+      border: 1px solid #ccc;
+      padding: 8px;
+      text-align: left;
+    }
+    th {
+      background: #f0f0f0;
+    }
+    button.primary {
+      background: #0044cc;
+      color: white;
+      border: none;
+      padding: 8px 14px;
+      border-radius: 4px;
+      cursor: pointer;
+    }
+    .login-box {
+      max-width: 350px;
+      margin: 120px auto;
+      background: white;
+      padding: 20px;
+      box-shadow: 0 0 8px rgba(0,0,0,0.2);
+      border-radius: 8px;
+    }
+    .login-box input {
+      width: 100%;
+      margin: 6px 0 12px 0;
+      padding: 8px;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+    footer {
+      background: #003399;
+      color: white;
+      text-align: center;
+      padding: 8px;
+      font-size: 14px;
+    }
+    marquee {
+      color: yellow;
+      font-weight: bold;
+      font-size: 15px;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- LOGIN PAGE -->
+  <div id="loginPage" class="login-box">
+    <h2>JNV Pojewal – Teacher Login</h2>
+    <label>Email</label>
+    <input type="text" id="email" placeholder="e.g. sushil@gmail.com">
+    <label>Password</label>
+    <input type="password" id="password" placeholder="••••••••">
+    <button class="primary" id="loginBtn">Login</button>
+    <p id="loginMsg" style="color:red;"></p>
+  </div>
+
+  <!-- DASHBOARD -->
+  <div id="dashboard" class="hidden">
+    <header>
+      <span id="menuBtn">☰ Menu</span>
+      <h1>JNV Pojewal</h1>
+      <div>
+        <span id="roleText"></span> |
+        <button id="logoutBtn" class="primary">Logout</button>
+      </div>
+    </header>
+
+    <div class="container">
+      <div class="sidebar" id="sidebar">
+        <h3>Navigate</h3>
+        <button id="timetableMenu">📅 Timetable</button>
+      </div>
+
+      <main>
+        <!-- TIMETABLE SECTION -->
+        <section id="timetableSection">
+          <h2>Timetable Management</h2>
+          <div class="filters">
+            <select id="ttClass">
+              <option>6-A</option><option>6-B</option>
+              <option>7-A</option><option>7-B</option>
+              <option>8-A</option><option>8-B</option>
+              <option>9-A</option><option>9-B</option>
+              <option>10-A</option><option>10-B</option>
+              <option>11-A</option><option>11-B</option>
+              <option>12-A</option><option>12-B</option>
+            </select>
+            <input type="date" id="ttDate">
+            <input type="time" id="ttTime">
+            <input type="text" id="ttTopic" placeholder="Topic">
+            <input type="text" id="ttTeacher" placeholder="Teacher Name">
+            <button id="addTimetableBtn" class="primary">Add</button>
+            <button id="downloadTimetableBtn" class="primary">Export Timetable</button>
+          </div>
+          <table id="timetableTable">
+            <thead>
+              <tr><th>Class</th><th>Date</th><th>Time</th><th>Topic</th><th>Teacher</th></tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </section>
+      </main>
+    </div>
+
+    <footer>
+      <marquee>PM Shri Jawahar Navodaya Vidyalaya Pojewal, Punjab – Excellence Through Education</marquee>
+    </footer>
+  </div>
+
+  <script>
+    const loginBtn = document.getElementById("loginBtn");
+    const emailInput = document.getElementById("email");
+    const passwordInput = document.getElementById("password");
+    const loginMsg = document.getElementById("loginMsg");
+    const dashboard = document.getElementById("dashboard");
+    const loginPage = document.getElementById("loginPage");
+    const logoutBtn = document.getElementById("logoutBtn");
+    const roleText = document.getElementById("roleText");
+
+    const users = [
+      { email: "sushil@gmail.com", password: "1234", role: "Teacher 1" },
+      { email: "teacher2@gmail.com", password: "1234", role: "Teacher 2" }
+    ];
+
+    loginBtn.onclick = () => {
+      const email = emailInput.value.trim();
+      const pass = passwordInput.value.trim();
+      const user = users.find(u => u.email === email && u.password === pass);
+      if (user) {
+        loginPage.classList.add("hidden");
+        dashboard.classList.remove("hidden");
+        roleText.textContent = user.role;
+      } else {
+        loginMsg.textContent = "Invalid email or password.";
+      }
+    };
+
+    logoutBtn.onclick = () => {
+      dashboard.classList.add("hidden");
+      loginPage.classList.remove("hidden");
+      emailInput.value = "";
+      passwordInput.value = "";
+    };
+
+    // Timetable logic
+    const timetable = [];
+    const addBtn = document.getElementById("addTimetableBtn");
+    const tableBody = document.querySelector("#timetableTable tbody");
+
+    addBtn.onclick = () => {
+      const cls = document.getElementById("ttClass").value;
+      const date = document.getElementById("ttDate").value;
+      const time = document.getElementById("ttTime").value;
+      const topic = document.getElementById("ttTopic").value;
+      const teacher = document.getElementById("ttTeacher").value;
+      if (!cls || !date || !time || !topic || !teacher) return alert("Please fill all fields!");
+      timetable.push({ cls, date, time, topic, teacher });
+      renderTable();
+    };
+
+    function renderTable() {
+      tableBody.innerHTML = "";
+      timetable.forEach(row => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `<td>${row.cls}</td><td>${row.date}</td><td>${row.time}</td><td>${row.topic}</td><td>${row.teacher}</td>`;
+        tableBody.appendChild(tr);
+      });
+    }
+
+    document.getElementById("downloadTimetableBtn").onclick = () => {
+      if (timetable.length === 0) return alert("No data to export!");
+      let csv = "Class,Date,Time,Topic,Teacher\n";
+      timetable.forEach(r => csv += `${r.cls},${r.date},${r.time},${r.topic},${r.teacher}\n`);
+      const blob = new Blob([csv], { type: "text/csv" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "timetable.csv";
+      a.click();
+    };
+  </script>
+</body>
+</html>
